@@ -1,0 +1,235 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Playfair Display", Georgia, serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+  }
+
+  body {
+    overflow-x: hidden;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle dot grid for secondary light/dark surfaces */
+.surface-grid {
+  background-image: radial-gradient(rgba(9, 9, 11, 0.08) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.dark .surface-grid {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* Ambient marquee ribbon */
+@keyframes marquee-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 30s linear infinite;
+}
+
+.marquee-wrapper:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+/* Opening monogram snap */
+@keyframes monogram-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.75) rotate(-18deg);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1.04) rotate(0deg);
+  }
+  80% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.12);
+    visibility: hidden;
+  }
+}
+
+.animate-monogram-intro {
+  animation: monogram-in 950ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Crisp compositor-only modal/drawer entrances */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slide-up-soft {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes drawer-in {
+  from {
+    transform: translate3d(100%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-fade-in {
+  animation: fade-in 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-slide-up-soft {
+  animation: slide-up-soft 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-drawer-in {
+  animation: drawer-in 240ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Staggered floating speech-bubble animations (compositor-only) */
+@keyframes bubble-float-a {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(-0.8deg);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0) rotate(0.9deg);
+  }
+}
+
+@keyframes bubble-float-b {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0.9deg);
+  }
+  50% {
+    transform: translate3d(0, -12px, 0) rotate(-0.7deg);
+  }
+}
+
+@keyframes bubble-float-c {
+  0%, 100% {
+    transform: translate3d(0, -4px, 0) rotate(-0.5deg);
+  }
+  50% {
+    transform: translate3d(0, 8px, 0) rotate(0.9deg);
+  }
+}
+
+@keyframes bubble-float-d {
+  0%, 100% {
+    transform: translate3d(0, -2px, 0) rotate(0.7deg);
+  }
+  50% {
+    transform: translate3d(0, 10px, 0) rotate(-0.8deg);
+  }
+}
+
+@keyframes bubble-pop-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.86) translate3d(0, 12px, 0);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.03) translate3d(0, -2px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+.bubble-float-a {
+  animation: bubble-pop-in 520ms cubic-bezier(0.16, 1, 0.3, 1) 80ms backwards,
+             bubble-float-a 5.4s ease-in-out 600ms infinite;
+  will-change: transform;
+}
+
+.bubble-float-b {
+  animation: bubble-pop-in 520ms cubic-bezier(0.16, 1, 0.3, 1) 200ms backwards,
+             bubble-float-b 6.1s ease-in-out 720ms infinite;
+  will-change: transform;
+}
+
+.bubble-float-c {
+  animation: bubble-pop-in 520ms cubic-bezier(0.16, 1, 0.3, 1) 320ms backwards,
+             bubble-float-c 5.8s ease-in-out 840ms infinite;
+  will-change: transform;
+}
+
+.bubble-float-d {
+  animation: bubble-pop-in 520ms cubic-bezier(0.16, 1, 0.3, 1) 440ms backwards,
+             bubble-float-d 6.4s ease-in-out 960ms infinite;
+  will-change: transform;
+}
+
+.bubble-float-a:hover,
+.bubble-float-b:hover,
+.bubble-float-c:hover,
+.bubble-float-d:hover,
+.bubble-float-a:focus-visible,
+.bubble-float-b:focus-visible,
+.bubble-float-c:focus-visible,
+.bubble-float-d:focus-visible {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .marquee-track,
+  .animate-monogram-intro,
+  .animate-fade-in,
+  .animate-slide-up-soft,
+  .animate-drawer-in,
+  .bubble-float-a,
+  .bubble-float-b,
+  .bubble-float-c,
+  .bubble-float-d {
+    animation: none;
+  }
+}
