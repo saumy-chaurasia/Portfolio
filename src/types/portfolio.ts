@@ -49,6 +49,7 @@ export interface AchievementItem {
   organization: string;
   date: string;
   detail: string;
+  url?: string;
 }
 
 export interface EducationItem {

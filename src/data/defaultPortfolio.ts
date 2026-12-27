@@ -1,4 +1,4 @@
-import { PortfolioData } from '../types/portfolio';
+import type { PortfolioData } from '../types/portfolio.ts';
 
 export const PORTFOLIO_STORAGE_KEY = 'saumy_chaurasia_portfolio_v4';
 export const INQUIRIES_STORAGE_KEY = 'saumy_chaurasia_inquiries_v4';
@@ -6,7 +6,7 @@ export const INQUIRIES_STORAGE_KEY = 'saumy_chaurasia_inquiries_v4';
 export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
   theme: 'dark',
   profile: {
-    wordmark: 'Saumy',
+    wordmark: 'Saumy Chaurasia',
     fullName: 'Saumy Chaurasia',
     roleLine: 'Software Developer',
     location: 'Lucknow, Uttar Pradesh',
@@ -14,7 +14,7 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
     heroHeadline: 'Building practical software from',
     heroAccent: 'idea to code.',
     heroLead:
-      'Second-year B.Tech CSE student at SRMCEM building full-stack web apps, AI-assisted tools, and offline-first software. Scroll to fly through the work.',
+      'B.Tech CSE student at SRMCEM building full-stack web apps, AI-assisted tools, and offline-first software. Scroll to fly through the work.',
     heroImageUrl: '/assets/aistudio/my_photo_f7e0a16e.jpeg',
     heroImageAlt: 'Portrait of Saumy Chaurasia',
     heroCaption: 'Saumy Chaurasia — Lucknow, Uttar Pradesh',
@@ -28,7 +28,7 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
       institution: 'Shri Ramswaroop Memorial College of Engineering and Management (SRMCEM)',
       degree: 'B.Tech in Computer Science & Engineering',
       period: '2025 – 2029',
-      currentYear: '2nd Year',
+      currentYear: '',
       coursework: ['Data Structures & Algorithms (DSA)'],
     },
     stats: [
@@ -85,7 +85,7 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
       },
       {
         id: 'pos-3',
-        role: 'Director Head',
+        role: 'Director',
         company: 'Dracula Club (Dramatic Club, SRMCEM)',
         period: 'Leadership',
         summary:
@@ -108,6 +108,7 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
         date: '2026',
         detail:
           'Built and presented an agricultural supply-chain marketplace connecting farmers and FPOs directly with bulk buyers.',
+        url: 'https://lnkd.in/p/gquuHGb4',
       },
       {
         id: 'ach-2',
@@ -116,14 +117,7 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
         date: 'Learn with Communities',
         detail:
           'Cloud Vision API, Google Cloud Compute, IAM & Service Accounts, Website Deployment, and Gemini Enterprise Applications.',
-      },
-      {
-        id: 'ach-3',
-        title: 'GenAI Powered Data Analytics Simulation',
-        organization: 'Tata · Forage',
-        date: 'Oct 2025',
-        detail:
-          'Completed practical industry simulation exploring generative AI workflows in data analytics.',
+        url: 'https://lnkd.in/p/gGXc_CCg',
       },
       {
         id: 'ach-4',
@@ -131,14 +125,7 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
         organization: 'Outskill',
         date: 'Completed',
         detail: 'Hands-on training covering practical generative AI workflows and applications.',
-      },
-      {
-        id: 'ach-5',
-        title: 'Bug Arena — Certificate of Achievement',
-        organization: 'Nexus Community, SRMCEM',
-        date: 'Ranked Result',
-        detail:
-          'Earned a ranked competition result alongside anchoring and managing the flagship debugging event.',
+        url: 'https://lnkd.in/p/gSCxkxKv',
       },
       {
         id: 'ach-6',
@@ -157,12 +144,23 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
       {
         title: 'Teaching',
         detail:
-          'Long-term private tutoring for school students alongside engineering studies, sharpening clear communication and fundamentals.',
+          'Part-Time tutoring for school students alongside engineering studies, sharpening clear communication and fundamentals.',
+      },
+      {
+        title: 'Public Speaker',
+        detail:
+          'Love connecting with people—sharpened my stage presence through the dramatics club and anchoring college tech events.',
+      },
+      {
+        title: 'Artist',
+        detail:
+          'Creating and selling original artwork across sketching, painting, crafting, and visual art, with creating content around my process on YouTube and Instagram.',
       },
     ],
     socials: [
       { label: 'GitHub', url: 'https://github.com/saumy-chaurasia' },
       { label: 'LinkedIn', url: 'https://www.linkedin.com/in/saumy-chaurasia/' },
+      { label: 'Instagram', url: 'https://www.instagram.com/saumy_zone/' },
     ],
   },
   projects: [
@@ -176,7 +174,7 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
       featured: true,
       visualType: 'image',
       imageUrl: '/assets/aistudio/k4kissan_poster.jpg',
-      videoUrl: '/assets/aistudio/k4kissan_demo_web.mp4?v=2',
+      videoUrl: '/assets/aistudio/k4kissan_demo_web.mp4?v=3',
       imageAlt:
         'K4kissan direct farmer-to-buyer marketplace live walkthrough video',
       role: 'Web Marketplace & AI Feature Developer',
@@ -211,7 +209,7 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
       projectType: 'Individual Project',
       visualType: 'image',
       imageUrl: '/assets/aistudio/medilens_poster.jpg',
-      videoUrl: '/assets/aistudio/medilens_demo_web.mp4?v=1',
+      videoUrl: '/assets/aistudio/medilens_demo_web.mp4?v=2',
       imageAlt:
         'MediLens AI prescription scanner and 24-hour care plan live walkthrough video',
       role: 'Full-Stack & AI Developer',
@@ -245,9 +243,10 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
       category: 'Web',
       projectType: 'Individual / Adapted',
       visualType: 'image',
-      imageUrl: '/src/assets/images/project_dukandost_1798183848937.jpg',
+      imageUrl: '/assets/aistudio/dukandost_poster.jpg',
+      videoUrl: '/assets/aistudio/dukandost_demo_web.mp4?v=2',
       imageAlt:
-        'Compact tablet on a timber shop counter inside a tidy Indian neighborhood grocery store',
+        'Dukan-Dost offline-first Hindi/English inventory web app live walkthrough video',
       role: 'TypeScript & Offline Web Developer',
       deliverables: ['TypeScript', 'IndexedDB', 'Bilingual UI', 'WhatsApp Reorder'],
       summary:

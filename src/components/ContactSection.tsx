@@ -1,6 +1,13 @@
 import { useState } from 'react';
 import { ArrowUpRight, Check, Copy } from 'lucide-react';
-import { FaEnvelope, FaGithub, FaLinkedin, FaLocationDot, FaPhone } from 'react-icons/fa6';
+import {
+  FaEnvelope,
+  FaGithub,
+  FaInstagram,
+  FaLinkedin,
+  FaLocationDot,
+  FaPhone,
+} from 'react-icons/fa6';
 import { InquiryMessage, PortfolioProfile } from '../types/portfolio';
 
 interface ContactSectionProps {
@@ -8,7 +15,7 @@ interface ContactSectionProps {
   onSubmitInquiry: (inquiry: Omit<InquiryMessage, 'id' | 'submittedAt'>) => void;
 }
 
-const SCOPES = ['Internship', 'Full-Stack Project', 'AI / Web Tool', 'Hackathon Team', 'Collaboration'];
+const SCOPES = ['Internship', 'Full-Stack Project', 'AI / Web Tool', 'Hackathon Team', 'Collaboration', 'Other'];
 
 export function ContactSection({ profile, onSubmitInquiry }: ContactSectionProps) {
   const [name, setName] = useState('');
@@ -17,7 +24,26 @@ export function ContactSection({ profile, onSubmitInquiry }: ContactSectionProps
   const [message, setMessage] = useState('');
   const [copied, setCopied] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [lastDraftUrl, setLastDraftUrl] = useState('');
   const [error, setError] = useState('');
+  const [isMobile] = useState(
+    () =>
+      typeof navigator !== 'undefined' &&
+      /Android|iPhone|iPad|iPod|IEMobile|Opera Mini/i.test(navigator.userAgent)
+  );
+
+  const buildComposeUrl = (subject: string, body?: string) => {
+    const encodedSubject = encodeURIComponent(subject);
+    const encodedBody = body ? encodeURIComponent(body) : '';
+    if (isMobile) {
+      return `mailto:${profile.email}?subject=${encodedSubject}${encodedBody ? `&body=${encodedBody}` : ''}`;
+    }
+    return `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(profile.email)}&su=${encodedSubject}${encodedBody ? `&body=${encodedBody}` : ''}`;
+  };
+
+  const emailComposeUrl = buildComposeUrl('Portfolio Inquiry');
+  const mapsUrl =
+    'https://www.google.com/maps/search/?api=1&query=Lucknow,+Uttar+Pradesh,+India';
 
   const handleCopyEmail = async () => {
     try {
@@ -31,17 +57,40 @@ export function ContactSection({ profile, onSubmitInquiry }: ContactSectionProps
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !email.trim() || !message.trim()) {
+    const trimmedName = name.trim();
+    const trimmedEmail = email.trim();
+    const trimmedMessage = message.trim();
+
+    if (!trimmedName || !trimmedEmail || !trimmedMessage) {
       setError('Please complete your name, email, and a short note about your inquiry.');
       return;
     }
+
     setError('');
     onSubmitInquiry({
-      name: name.trim(),
-      email: email.trim(),
+      name: trimmedName,
+      email: trimmedEmail,
       scope,
-      message: message.trim(),
+      message: trimmedMessage,
     });
+
+    const subject = `[${scope}] Portfolio Inquiry from ${trimmedName}`;
+    const formattedBody = `Hi Saumy,\n\n${trimmedMessage}\n\n---\nFrom: ${trimmedName}\nEmail: ${trimmedEmail}\nInquiry type: ${scope}`;
+    const composeUrl = buildComposeUrl(subject, formattedBody);
+
+    setLastDraftUrl(composeUrl);
+
+    // Open Gmail compose (desktop) or mail app (mobile) via anchor click instead of window.open
+    const link = document.createElement('a');
+    link.href = composeUrl;
+    if (!isMobile) {
+      link.target = '_blank';
+      link.rel = 'noreferrer';
+    }
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
     setName('');
     setEmail('');
     setMessage('');
@@ -50,6 +99,9 @@ export function ContactSection({ profile, onSubmitInquiry }: ContactSectionProps
 
   const inputClass =
     'w-full px-4 py-3 text-sm rounded-xl bg-zinc-50 dark:bg-[#0B0B0E] border border-zinc-200 dark:border-white/[0.1] text-[#09090B] dark:text-[#F4F4F5] placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-[#3B82F6] focus:border-transparent transition-colors';
+
+  const actionBtnClass =
+    'inline-flex items-center justify-center rounded-lg bg-zinc-100 dark:bg-white/[0.06] border border-zinc-200 dark:border-white/[0.08] text-zinc-600 dark:text-zinc-300 hover:text-[#09090B] dark:hover:text-white hover:border-zinc-300 dark:hover:border-white/[0.16] transition-colors cursor-pointer shrink-0';
 
   return (
     <section
@@ -81,30 +133,44 @@ export function ContactSection({ profile, onSubmitInquiry }: ContactSectionProps
                       Email
                     </div>
                     <a
-                      href={`mailto:${profile.email}`}
+                      href={emailComposeUrl}
+                      target={isMobile ? undefined : '_blank'}
+                      rel={isMobile ? undefined : 'noreferrer'}
                       className="block truncate font-medium text-sm text-[#09090B] dark:text-[#F4F4F5] hover:text-[#2563EB] dark:hover:text-[#60A5FA] transition-colors"
                     >
                       {profile.email}
                     </a>
                   </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={handleCopyEmail}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-zinc-600 dark:text-zinc-300 hover:text-[#09090B] dark:hover:text-white rounded-lg bg-zinc-100 dark:bg-white/[0.06] border border-zinc-200 dark:border-white/[0.08] transition-colors cursor-pointer whitespace-nowrap shrink-0"
-                >
-                  {copied ? (
-                    <>
-                      <Check className="w-3.5 h-3.5 text-[#3B82F6]" />
-                      Copied
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="w-3.5 h-3.5" />
-                      Copy
-                    </>
-                  )}
-                </button>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={handleCopyEmail}
+                    className={`${actionBtnClass} gap-1.5 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap`}
+                  >
+                    {copied ? (
+                      <>
+                        <Check className="w-3.5 h-3.5 text-[#3B82F6]" />
+                        Copied
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3.5 h-3.5" />
+                        Copy
+                      </>
+                    )}
+                  </button>
+                  <a
+                    href={emailComposeUrl}
+                    target={isMobile ? undefined : '_blank'}
+                    rel={isMobile ? undefined : 'noreferrer'}
+                    aria-label="Compose email to Saumy Chaurasia"
+                    title={isMobile ? 'Open mail app' : 'Compose in Gmail'}
+                    className={`${actionBtnClass} w-8 h-8 group/arrow`}
+                  >
+                    <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-150 group-hover/arrow:translate-x-0.5 group-hover/arrow:-translate-y-0.5" />
+                  </a>
+                </div>
               </div>
 
               {profile.phone && (
@@ -126,54 +192,37 @@ export function ContactSection({ profile, onSubmitInquiry }: ContactSectionProps
                 </div>
               )}
 
-              <div className="rounded-2xl bg-white dark:bg-gradient-to-br dark:from-[#151519] dark:to-[#0F0F12] border border-zinc-200/90 dark:border-white/[0.08] p-4 flex items-center gap-3.5 shadow-[0_2px_10px_-6px_rgba(15,23,42,0.08)]">
-                <div className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-amber-500/12 border border-amber-500/20 text-amber-600 dark:text-amber-400 shrink-0">
-                  <FaLocationDot className="w-4 h-4" />
-                </div>
-                <div>
-                  <div className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
-                    Location
+              <div className="rounded-2xl bg-white dark:bg-gradient-to-br dark:from-[#151519] dark:to-[#0F0F12] border border-zinc-200/90 dark:border-white/[0.08] p-4 flex items-center justify-between gap-3 shadow-[0_2px_10px_-6px_rgba(15,23,42,0.08)]">
+                <div className="flex items-center gap-3.5 min-w-0">
+                  <div className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-amber-500/12 border border-amber-500/20 text-amber-600 dark:text-amber-400 shrink-0">
+                    <FaLocationDot className="w-4 h-4" />
                   </div>
-                  <div className="text-sm font-medium text-[#09090B] dark:text-[#F4F4F5]">
-                    {profile.location}
+                  <div className="min-w-0">
+                    <div className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
+                      Location
+                    </div>
+                    <div className="text-sm font-medium text-[#09090B] dark:text-[#F4F4F5]">
+                      {profile.location}
+                    </div>
                   </div>
                 </div>
+                <a
+                  href={mapsUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="Open Lucknow, Uttar Pradesh on Google Maps"
+                  title="Open in Google Maps"
+                  className={`${actionBtnClass} w-8 h-8 group/arrow`}
+                >
+                  <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-150 group-hover/arrow:translate-x-0.5 group-hover/arrow:-translate-y-0.5" />
+                </a>
               </div>
 
-              <div className="pt-2 grid grid-cols-2 gap-3">
-                {profile.socials.map((social) => {
-                  const isGithub = /github/i.test(social.label);
-                  const SocialIcon = isGithub ? FaGithub : FaLinkedin;
-                  const cardTheme = isGithub
-                    ? 'bg-gradient-to-br from-[#24292F] to-[#111418] border-white/15'
-                    : 'bg-gradient-to-br from-[#0A66C2] to-[#004182] border-white/15';
-
-                  return (
-                    <a
-                      key={social.label}
-                      href={social.url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className={`group relative overflow-hidden rounded-2xl border p-4 flex items-center justify-between gap-2 text-white shadow-[0_8px_22px_-12px_rgba(0,0,0,0.45)] hover:-translate-y-0.5 hover:shadow-[0_14px_28px_-12px_rgba(0,0,0,0.55)] transition-all duration-200 whitespace-nowrap ${cardTheme}`}
-                    >
-                      <span
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-x-0 top-0 h-[1px] bg-white/30"
-                      />
-                      <span className="inline-flex items-center gap-2.5 text-sm font-semibold">
-                        <SocialIcon className="w-4.5 h-4.5" />
-                        {social.label}
-                      </span>
-                      <ArrowUpRight className="w-4 h-4 text-white/80 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                    </a>
-                  );
-                })}
-              </div>
             </div>
           </div>
 
-          {/* Right column: Elevated Inquiry Card */}
-          <div className="lg:col-span-7">
+          {/* Right column: Elevated Inquiry Card + GitHub & LinkedIn Cards */}
+          <div className="lg:col-span-7 space-y-4">
             {submitted ? (
               <div className="relative overflow-hidden rounded-3xl bg-white dark:bg-gradient-to-br dark:from-[#151519] dark:to-[#0E0E12] border border-zinc-200/90 dark:border-white/[0.09] shadow-[0_12px_36px_-16px_rgba(15,23,42,0.14)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.06),0_20px_44px_-20px_rgba(0,0,0,0.65)] p-8 md:p-10 space-y-4">
                 <span
@@ -184,13 +233,22 @@ export function ContactSection({ profile, onSubmitInquiry }: ContactSectionProps
                   <Check className="w-6 h-6" />
                 </div>
                 <h3 className="font-display text-2xl font-bold text-[#09090B] dark:text-[#F4F4F5]">
-                  Inquiry saved
+                  Ready to send in {isMobile ? 'your mail app' : 'Gmail'}
                 </h3>
                 <p className="text-sm leading-relaxed text-zinc-600 dark:text-zinc-400 max-w-[46ch]">
-                  Thanks for reaching out! Your message has been saved locally and I&apos;ll get
-                  back to you soon.
+                  Your message has been pre-filled in {isMobile ? 'your email app' : 'a new Gmail tab'}.
+                  If it didn&apos;t open automatically, click the button below to finish sending it.
                 </p>
-                <div className="pt-2">
+                <div className="pt-2 flex flex-wrap items-center gap-3">
+                  <a
+                    href={lastDraftUrl || emailComposeUrl}
+                    target={isMobile ? undefined : '_blank'}
+                    rel={isMobile ? undefined : 'noreferrer'}
+                    className="inline-flex items-center gap-1.5 px-5 py-2.5 text-xs font-semibold text-white bg-[#2563EB] dark:bg-[#3B82F6] rounded-xl hover:bg-[#1D4ED8] dark:hover:bg-[#2563EB] transition-colors whitespace-nowrap"
+                  >
+                    {isMobile ? 'Open Mail App' : 'Open in Gmail'}
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                  </a>
                   <button
                     type="button"
                     onClick={() => setSubmitted(false)}
@@ -245,7 +303,7 @@ export function ContactSection({ profile, onSubmitInquiry }: ContactSectionProps
                   </div>
                 </div>
 
-                <div>
+                <div className="hidden sm:block">
                   <span className="block text-xs font-medium text-zinc-600 dark:text-zinc-400 mb-2">
                     Inquiry type
                   </span>
@@ -297,12 +355,55 @@ export function ContactSection({ profile, onSubmitInquiry }: ContactSectionProps
                   >
                     Send Message
                   </button>
-                  <span className="text-xs text-zinc-500 dark:text-zinc-500">
+                  <span className="hidden sm:inline text-xs text-zinc-500 dark:text-zinc-500">
                     Typically replies within 1–2 days.
                   </span>
                 </div>
               </form>
             )}
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+              {(profile.socials.some((s) => /instagram/i.test(s.label))
+                ? profile.socials
+                : [
+                    ...profile.socials,
+                    { label: 'Instagram', url: 'https://www.instagram.com/saumy_zone/' },
+                  ]
+              ).map((social) => {
+                const isGithub = /github/i.test(social.label);
+                const isInstagram = /instagram/i.test(social.label);
+                const SocialIcon = isGithub
+                  ? FaGithub
+                  : isInstagram
+                    ? FaInstagram
+                    : FaLinkedin;
+                const cardTheme = isGithub
+                  ? 'bg-gradient-to-br from-[#24292F] to-[#111418] border-white/15'
+                  : isInstagram
+                    ? 'bg-gradient-to-br from-[#F58529] via-[#DD2A7B] to-[#8134AF] border-white/15'
+                    : 'bg-gradient-to-br from-[#0A66C2] to-[#004182] border-white/15';
+
+                return (
+                  <a
+                    key={social.label}
+                    href={social.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className={`group relative overflow-hidden rounded-2xl border p-4 flex items-center justify-between gap-2 text-white shadow-[0_8px_22px_-12px_rgba(0,0,0,0.45)] hover:-translate-y-0.5 hover:shadow-[0_14px_28px_-12px_rgba(0,0,0,0.55)] transition-all duration-200 whitespace-nowrap ${cardTheme}`}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-0 top-0 h-[1px] bg-white/30"
+                    />
+                    <span className="inline-flex items-center gap-2.5 text-sm font-semibold">
+                      <SocialIcon className="w-4.5 h-4.5" />
+                      {social.label}
+                    </span>
+                    <ArrowUpRight className="w-4 h-4 text-white/80 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  </a>
+                );
+              })}
+            </div>
           </div>
         </div>
       </div>
