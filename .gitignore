@@ -2,7 +2,10 @@ node_modules/
 build/
 dist/
 coverage/
+.aistudio/
 .DS_Store
+Thumbs.db
 *.log
+*.tmp
 .env*
 !.env.example
