@@ -33,7 +33,8 @@ export default defineConfig(() => {
     optimizeDeps: {
       include: ['react', 'react-dom', 'react-dom/client', 'lucide-react'],
     },
-    base: '/Portfolio/',
+    
+    base: 'a.e/e',
     resolve: {
       dedupe: ['react', 'react-dom'],
       alias: {
